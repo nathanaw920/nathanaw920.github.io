@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1.4 — Control Systems</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Georgia,serif;background:#0f0f0f;color:#e8e4de;min-height:100vh;}
+
+header{background:#1a1a1a;border-bottom:2px solid #b8860b;padding:1.75rem 1.5rem 1.25rem;text-align:center;}
+header .lesson-tag{font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#b8860b;margin-bottom:.4rem;}
+header h1{font-size:1.5rem;font-weight:700;color:#f5f0e8;margin-bottom:.2rem;}
+header p{font-size:.88rem;color:#888;font-style:italic;}
+.prog-wrap{background:#2a2a2a;border-radius:99px;height:5px;margin-top:1rem;overflow:hidden;}
+.prog-fill{background:#b8860b;height:100%;border-radius:99px;width:0%;transition:width .5s ease;}
+.prog-label{font-size:.72rem;color:#666;margin-top:.35rem;}
+
+main{max-width:760px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+
+.card{background:#1a1a1a;border-radius:10px;border:1px solid #2a2a2a;margin-bottom:1.4rem;overflow:hidden;}
+.card.locked{display:none;}
+.card.unlocked{display:block;}
+.card.done .card-header{border-bottom-color:#3a3a1a;}
+.card.done .card-header{background:#1e1e10;}
+
+.card-header{background:#141414;border-bottom:1px solid #2a2a2a;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.7rem;}
+.num{width:28px;height:28px;border-radius:50%;background:#b8860b;color:#0f0f0f;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0;}
+.card-title{font-size:.98rem;font-weight:700;color:#f5f0e8;}
+.card-sub{font-size:.75rem;color:#666;margin-top:2px;}
+.done-mark{margin-left:auto;color:#b8860b;font-size:1rem;font-weight:700;display:none;}
+.card.done .done-mark{display:block;}
+
+.card-body{padding:1.1rem 1.25rem;}
+
+/* Content blocks */
+.block{margin-bottom:1rem;}
+.block h3{font-size:.82rem;font-weight:700;color:#b8860b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem;}
+.block p,.block li{font-size:.88rem;line-height:1.7;color:#ccc;}
+.block ul{padding-left:1.1rem;}
+.block li{margin-bottom:.3rem;}
+.block strong{color:#f5f0e8;}
+
+.divider{border:none;border-top:1px solid #2a2a2a;margin:.9rem 0;}
+
+/* Star item */
+.star-item{background:#1a1800;border:1px solid #4a3a00;border-radius:8px;padding:.75rem 1rem .75rem 2.6rem;margin-bottom:.75rem;position:relative;font-size:.88rem;line-height:1.65;color:#e8d87a;}
+.star-item::before{content:"★";position:absolute;left:.85rem;top:.72rem;color:#b8860b;font-size:1rem;}
+.star-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a6a00;margin-bottom:.3rem;}
+
+/* Clinical block */
+.clinical{background:#0d1a1a;border:1px solid #1a3a3a;border-radius:8px;padding:.85rem 1rem;margin-bottom:.9rem;}
+.clinical-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2eaa8a;margin-bottom:.35rem;}
+.clinical p,.clinical li{font-size:.86rem;line-height:1.65;color:#a8d4cc;}
+.clinical ul{padding-left:1.1rem;}
+.clinical li{margin-bottom:.25rem;}
+.clinical strong{color:#c8f0e8;}
+
+/* Comparison table */
+.comp-table{width:100%;border-collapse:collapse;font-size:.83rem;margin-bottom:.9rem;}
+.comp-table th{background:#1e1800;color:#b8860b;padding:.55rem .75rem;text-align:left;font-weight:700;border-bottom:1px solid #3a2a00;}
+.comp-table th:first-child{color:#666;}
+.comp-table td{padding:.5rem .75rem;border-bottom:1px solid #222;vertical-align:top;line-height:1.5;color:#ccc;}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table td:first-child{color:#888;font-weight:700;font-size:.8rem;}
+.comp-table .ns{color:#4a9eff;}
+.comp-table .es{color:#ff7a4a;}
+
+/* Questions */
+.qs-header{font-size:.68rem;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.09em;margin:1.2rem 0 .75rem;padding-top:.9rem;border-top:1px solid #2a2a2a;}
+
+.q{margin-bottom:1.1rem;}
+.q-num{font-size:.68rem;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;}
+.q-text{font-size:.9rem;line-height:1.55;color:#e8e4de;font-weight:600;margin-bottom:.55rem;}
+.opts{display:flex;flex-direction:column;gap:.3rem;}
+.opt{background:#111;border:1px solid #2a2a2a;border-radius:6px;padding:.55rem .85rem;text-align:left;font-size:.85rem;cursor:pointer;color:#ccc;line-height:1.45;font-family:Georgia,serif;width:100%;transition:background .12s,border-color .12s;}
+.opt:hover:not(:disabled){background:#1e1e1e;border-color:#444;}
+.opt.correct{background:#0d1a08;border-color:#4a8a2a;color:#a8d488;font-weight:700;cursor:default;}
+.opt.wrong{background:#1a0808;border-color:#8a2a2a;color:#d48888;cursor:default;}
+.opt:disabled{cursor:default;}
+.q-feedback{font-size:.8rem;margin-top:.35rem;padding:.4rem .75rem;border-radius:5px;display:none;line-height:1.45;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#0d1a08;color:#a8d488;border-left:2px solid #4a8a2a;}
+.q-feedback.no{background:#1a0808;color:#d48888;border-left:2px solid #8a2a2a;}
+
+.gate-msg{font-size:.8rem;color:#7a6a00;background:#1a1800;border:1px solid #3a2a00;border-radius:6px;padding:.55rem .85rem;margin-top:.9rem;display:none;text-align:center;}
+.gate-msg.show{display:block;}
+
+.next-btn{display:none;width:100%;margin-top:1rem;padding:.7rem;background:#b8860b;color:#0f0f0f;border:none;border-radius:7px;font-size:.92rem;font-weight:700;cursor:pointer;font-family:Georgia,serif;transition:background .15s,transform .1s;letter-spacing:.02em;}
+.next-btn.show{display:block;}
+.next-btn:hover{background:#d4a010;}
+.next-btn:active{transform:scale(.98);}
+
+.done-banner{display:none;background:#1e1800;border:1px solid #b8860b;border-radius:10px;padding:1.5rem;text-align:center;margin-top:.5rem;}
+.done-banner.show{display:block;}
+.done-banner h2{font-size:1.1rem;font-weight:700;color:#b8860b;margin-bottom:.4rem;}
+.done-banner p{font-size:.87rem;color:#888;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="lesson-tag">Anatomy &amp; Physiology — Lesson 1.4</div>
+  <h1>Control Systems</h1>
+  <p>How does the body actually send its signals?</p>
+  <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+  <p class="prog-label" id="progLabel">0 of 5 sections complete</p>
+</header>
+
+<main>
+
+<!-- ===== SECTION 1: THE LOOP YOU ALREADY KNOW ===== -->
+<div class="card unlocked" id="sec1">
+  <div class="card-header">
+    <div class="num">1</div>
+    <div><div class="card-title">The Loop You Already Know</div><div class="card-sub">Same structure — but something's missing</div></div>
+    <div class="done-mark">&#10003;</div>
+  </div>
+  <div class="card-body">
+
+    <div class="block">
+      <h3>You know this</h3>
+      <p>From Lesson 1.3 you built the feedback loop: <strong>Stimulus → Receptor → Control Center → Effector → Response.</strong> You know what the loop does — it detects a change, processes it, and drives a corrective response to maintain homeostasis.</p>
+      <p style="margin-top:.6rem;">Today's question is different. <strong>How does the control center actually reach the effector?</strong> What carries the message? The loop structure is the same — but the messenger changes everything.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="block">
+      <h3>Two scenarios — notice what's different</h3>
+      <ul>
+        <li><strong>Scenario A:</strong> You touch a hot stove. Your hand pulls back before you consciously decide to move it. The entire loop — detection to response — takes less than a second.</li>
+        <li><strong>Scenario B:</strong> You wake up feeling alert and ready. Hours before your alarm, while you were still asleep, your body was already preparing. By the time you opened your eyes, the work was done.</li>
+      </ul>
+      <p style="margin-top:.6rem;">Both scenarios involve a feedback loop. Both have a control center reaching an effector. But something about the messenger — and therefore the speed, the range, and the duration — is completely different.</p>
+    </div>
+
+    <div class="block">
+      <h3>Two systems. One goal.</h3>
+      <p>The body uses <strong>two distinct control systems</strong> to regulate physiology:</p>
+      <ul>
+        <li>The <strong>Nervous System</strong> — electrical signals through nerve cells</li>
+        <li>The <strong>Endocrine System</strong> — chemical messengers (hormones) through the bloodstream</li>
+      </ul>
+      <p style="margin-top:.5rem;">Neither is better. They are built for fundamentally different jobs. Understanding why requires looking at what each one actually does.</p>
+    </div>
+
+    <div class="qs-header">5 Questions — all correct to continue</div>
+
+    <div class="q" id="s1q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-text">From Lesson 1.3: the feedback loop sequence is Stimulus → Receptor → Control Center → Effector → Response. Today's lesson adds a new layer. What specific question does Lesson 1.4 ask that 1.3 did not answer?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s1q1','wrong')">What is homeostasis and why does the body maintain it?</button>
+        <button class="opt" onclick="pick(this,'s1q1','correct')">How does the control center actually reach the effector — what carries the signal?</button>
+        <button class="opt" onclick="pick(this,'s1q1','wrong')">What counts as a stimulus and how does the receptor detect it?</button>
+        <button class="opt" onclick="pick(this,'s1q1','wrong')">Why does the body use negative feedback more than positive feedback?</button>
+      </div>
+      <div class="q-feedback" id="s1q1-fb"></div>
+    </div>
+
+    <div class="q" id="s1q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-text">A patient pulls their hand away from a needle prick before they consciously feel pain. Which aspect of the nervous system does this demonstrate?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s1q2','wrong')">Hormones can travel faster through blood than through nerve tissue</button>
+        <button class="opt" onclick="pick(this,'s1q2','correct')">Electrical signals through nerve cells are fast enough to drive a motor response before the pain signal even reaches conscious awareness</button>
+        <button class="opt" onclick="pick(this,'s1q2','wrong')">The spinal cord produces hormones that trigger muscle contraction independently</button>
+        <button class="opt" onclick="pick(this,'s1q2','wrong')">Reflexes bypass the feedback loop entirely and operate without a control center</button>
+      </div>
+      <div class="q-feedback" id="s1q2-fb"></div>
+    </div>
+
+    <div class="q" id="s1q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-text">Cortisol begins rising in the bloodstream hours before a person wakes up, preparing the body for the demands of the day — before any conscious input. What does this tell you about how the endocrine system operates?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s1q3','wrong')">The endocrine system works in real time, reacting to stimuli the moment they occur</button>
+        <button class="opt" onclick="pick(this,'s1q3','wrong')">Cortisol is released by the nervous system as a reflex to anticipated stress</button>
+        <button class="opt" onclick="pick(this,'s1q3','correct')">The endocrine system can produce sustained, long-duration effects that begin before a trigger is consciously detected — it operates on a different time scale than the nervous system</button>
+        <button class="opt" onclick="pick(this,'s1q3','wrong')">The endocrine system only operates during sleep when the nervous system is inactive</button>
+      </div>
+      <div class="q-feedback" id="s1q3-fb"></div>
+    </div>
+
+    <div class="q" id="s1q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-text">Both the nervous and endocrine systems operate within the framework of a feedback loop. What is the key structural difference between how they participate in that loop?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s1q4','wrong')">Only the nervous system uses receptors — the endocrine system skips that step</button>
+        <button class="opt" onclick="pick(this,'s1q4','wrong')">The nervous system bypasses the control center and goes directly to the effector</button>
+        <button class="opt" onclick="pick(this,'s1q4','correct')">The loop structure is identical — the difference is the type of messenger the control center uses to reach the effector: electrical impulse vs. hormone in the bloodstream</button>
+        <button class="opt" onclick="pick(this,'s1q4','wrong')">The endocrine system does not produce a response — it only detects and reports</button>
+      </div>
+      <div class="q-feedback" id="s1q4-fb"></div>
+    </div>
+
+    <div class="q" id="s1q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-text">A patient is recovering from spinal cord damage. Their nervous system signals cannot reach their leg muscles, but their bloodstream is intact. Which regulatory functions would still be possible, and which would be lost?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s1q5','wrong')">All regulatory function is lost — both systems depend on an intact spinal cord</button>
+        <button class="opt" onclick="pick(this,'s1q5','wrong')">Voluntary movement would be preserved — the endocrine system can substitute for motor nerve signals</button>
+        <button class="opt" onclick="pick(this,'s1q5','correct')">Hormone-driven regulation (metabolism, sleep cycles, stress response) would continue — but voluntary movement and fast reflexes requiring nerve signals to leg muscles would be lost</button>
+        <button class="opt" onclick="pick(this,'s1q5','wrong')">Only slow processes like puberty would be affected — fast reflexes do not use the spinal cord</button>
+      </div>
+      <div class="q-feedback" id="s1q5-fb"></div>
+    </div>
+
+    <div class="gate-msg" id="s1-gate">Get all 5 correct to unlock the next section.</div>
+    <button class="next-btn" id="s1-next" onclick="unlockNext(1)">Move to The Nervous System &#8594;</button>
+  </div>
+</div>
+
+<!-- ===== SECTION 2: THE NERVOUS SYSTEM ===== -->
+<div class="card locked" id="sec2">
+  <div class="card-header">
+    <div class="num">2</div>
+    <div><div class="card-title">The Nervous System</div><div class="card-sub">Fast, precise, short-lived</div></div>
+    <div class="done-mark">&#10003;</div>
+  </div>
+  <div class="card-body">
+
+    <div class="block">
+      <h3>How it works</h3>
+      <p>The nervous system transmits information as <strong>electrical impulses</strong> traveling through <strong>nerve cells (neurons)</strong>. These signals move at speeds up to <strong>120 meters per second</strong> — roughly one-third the speed of sound, and three times faster than an MLB fastball.</p>
+      <p style="margin-top:.5rem;">The signal travels a dedicated, physical pathway — from receptor to spinal cord or brain, then back out to an effector. This wired architecture is what makes the nervous system fast and precise.</p>
+    </div>
+
+    <div class="block">
+      <h3>Three defining properties</h3>
+      <ul>
+        <li><strong>Speed:</strong> milliseconds — faster than conscious thought</li>
+        <li><strong>Target:</strong> specific and localized — the signal reaches one precise location</li>
+        <li><strong>Duration:</strong> brief — the signal stops when the stimulus stops</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h3>The hot stove — a full loop walkthrough</h3>
+      <p>Skin detects heat → sensory nerve fires → signal reaches spinal cord → motor nerve fires → hand muscle contracts → hand withdraws. This entire loop — detection to response — happens in under one second. The motor signal leaves the spinal cord <em>before</em> the pain signal even reaches conscious awareness in the brain. That lag between movement and pain perception is the nervous system in action.</p>
+    </div>
+
+    <div class="star-item">
+      <div class="star-label">Review guide — write this exactly</div>
+      The nervous system uses rapid electrical signaling for immediate, short-term regulation.
+    </div>
+
+    <div class="clinical">
+      <div class="clinical-label">Clinical Connection</div>
+      <p>Understanding nervous system speed is foundational in emergency medicine and neurology:</p>
+      <ul>
+        <li><strong>Reflex testing</strong> (patellar reflex) assesses spinal cord integrity — a delayed or absent reflex tells a clinician where in the arc the damage is</li>
+        <li><strong>Local anesthetics</strong> (lidocaine, novocaine) work by blocking sodium channels in nerve cell membranes, stopping electrical impulses from traveling — the nerve is physically intact but cannot fire</li>
+        <li><strong>Nerve conduction studies (NCS)</strong> measure how fast electrical signals travel along a nerve — slowed conduction indicates demyelination (damage to the nerve's insulation), as seen in multiple sclerosis</li>
+        <li><strong>Stroke (CVA)</strong> — interruption of blood flow to a brain region stops nervous system function in seconds; the speed of intervention is everything</li>
+      </ul>
+    </div>
+
+    <div class="qs-header">5 Questions — all correct to continue</div>
+
+    <div class="q" id="s2q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-text">A nerve conduction study shows that signals in a patient's peripheral nerves are traveling at 30 m/s instead of the normal 60–70 m/s. What does this finding most likely indicate, and what structural change would explain it?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s2q1','wrong')">The patient's neurons are firing too frequently — the signal is being diluted across more impulses</button>
+        <button class="opt" onclick="pick(this,'s2q1','correct')">The nerve's myelin sheath — the insulating layer that speeds electrical conduction — is damaged or degraded, slowing signal transmission</button>
+        <button class="opt" onclick="pick(this,'s2q1','wrong')">The patient has elevated cortisol, which chemically inhibits nerve firing speed</button>
+        <button class="opt" onclick="pick(this,'s2q1','wrong')">The endocrine system is compensating for lost nerve function by releasing more hormones into the bloodstream</button>
+      </div>
+      <div class="q-feedback" id="s2q1-fb"></div>
+    </div>
+
+    <div class="q" id="s2q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-text">A dentist injects lidocaine before a procedure. The patient's tooth is structurally intact, blood supply is normal, and the nerve cell itself is undamaged. Why does the patient feel nothing?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s2q2','wrong')">Lidocaine destroys the nerve endings temporarily, preventing pain detection</button>
+        <button class="opt" onclick="pick(this,'s2q2','wrong')">Lidocaine triggers the release of endorphins which override the pain signal at the brain level</button>
+        <button class="opt" onclick="pick(this,'s2q2','correct')">Lidocaine blocks sodium channels in the nerve membrane, preventing the electrical impulse from generating or traveling — the nerve is intact but cannot fire</button>
+        <button class="opt" onclick="pick(this,'s2q2','wrong')">Lidocaine slows blood flow to the area, preventing pain signals from reaching the brain via the bloodstream</button>
+      </div>
+      <div class="q-feedback" id="s2q2-fb"></div>
+    </div>
+
+    <div class="q" id="s2q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-text">Which of the following scenarios would be IMPOSSIBLE for the nervous system alone to handle, based on its defining properties of speed, target specificity, and duration?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s2q3','wrong')">Pulling your hand away from a sharp object in under a second</button>
+        <button class="opt" onclick="pick(this,'s2q3','wrong')">Blinking when a puff of air hits your eye</button>
+        <button class="opt" onclick="pick(this,'s2q3','correct')">Sustaining the physiological changes of puberty continuously across several years</button>
+        <button class="opt" onclick="pick(this,'s2q3','wrong')">Adjusting pupil diameter in response to a sudden bright light</button>
+      </div>
+      <div class="q-feedback" id="s2q3-fb"></div>
+    </div>
+
+    <div class="q" id="s2q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-text">A physician tests a patient's patellar reflex (knee jerk) and gets no response. The patient reports they can still feel sensation in their leg and foot. What does this combination of findings most likely tell the physician?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s2q4','wrong')">The entire nervous system is compromised — sensation and reflex always travel the same pathway</button>
+        <button class="opt" onclick="pick(this,'s2q4','correct')">The sensory (afferent) pathway is intact but there is likely damage to the motor (efferent) pathway or the reflex arc in the spinal cord — the two pathways are distinct</button>
+        <button class="opt" onclick="pick(this,'s2q4','wrong')">The endocrine system is suppressing motor nerve activity through cortisol elevation</button>
+        <button class="opt" onclick="pick(this,'s2q4','wrong')">The finding is impossible — if sensation is present, the reflex arc must also be intact</button>
+      </div>
+      <div class="q-feedback" id="s2q4-fb"></div>
+    </div>
+
+    <div class="q" id="s2q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-text">The starred statement says the nervous system provides "immediate, short-term regulation." A classmate argues that this makes the nervous system inferior because its effects don't last. How would you respond using what you know about physiological design?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s2q5','wrong')">The classmate is correct — long-lasting effects are always more valuable in physiology</button>
+        <button class="opt" onclick="pick(this,'s2q5','wrong')">The nervous system is inferior, which is why the endocrine system handles most regulatory functions</button>
+        <button class="opt" onclick="pick(this,'s2q5','correct')">Short duration is a feature, not a flaw — emergency responses must start and stop quickly; a reflex that stayed active would be just as dangerous as no reflex at all. The body needs both fast-brief and slow-sustained systems</button>
+        <button class="opt" onclick="pick(this,'s2q5','wrong')">The nervous system does produce long-lasting effects — the starred statement is an oversimplification</button>
+      </div>
+      <div class="q-feedback" id="s2q5-fb"></div>
+    </div>
+
+    <div class="gate-msg" id="s2-gate">Get all 5 correct to unlock the next section.</div>
+    <button class="next-btn" id="s2-next" onclick="unlockNext(2)">Move to The Endocrine System &#8594;</button>
+  </div>
+</div>
+
+<!-- ===== SECTION 3: THE ENDOCRINE SYSTEM ===== -->
+<div class="card locked" id="sec3">
+  <div class="card-header">
+    <div class="num">3</div>
+    <div><div class="card-title">The Endocrine System</div><div class="card-sub">Slow, broad, long-lasting</div></div>
+    <div class="done-mark">&#10003;</div>
+  </div>
+  <div class="card-body">
+
+    <div class="block">
+      <h3>How it works</h3>
+      <p>The endocrine system releases <strong>hormones</strong> — chemical messengers — directly into the <strong>bloodstream</strong>. Hormones travel throughout the body and bind only to cells that carry the matching receptor. Those target cells respond; others don't.</p>
+      <p style="margin-top:.5rem;">Unlike the wired architecture of the nervous system, this is a <strong>broadcast system</strong>. One signal, released from a single gland, can reach and coordinate millions of cells simultaneously — in the liver, muscles, brain, and fat tissue all at once.</p>
+    </div>
+
+    <div class="block">
+      <h3>Three defining properties</h3>
+      <ul>
+        <li><strong>Speed:</strong> seconds to hours — must travel through the bloodstream to reach targets</li>
+        <li><strong>Target:</strong> broad and widespread — any cell with the right receptor responds</li>
+        <li><strong>Duration:</strong> long-lasting — effects outlast the original signal; hormones linger in the blood</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h3>The cortisol awakening response</h3>
+      <p>While you sleep, your hypothalamus initiates a gradual rise in cortisol hours before your alarm. By the time you wake, cortisol has already mobilized glucose from the liver, primed your immune system, and elevated blood pressure slightly — all without you doing anything. You felt nothing while it was happening. The effect was already there when you opened your eyes.</p>
+      <p style="margin-top:.5rem;">That's the endocrine system: <strong>slow buildup, broad reach, sustained effect</strong>.</p>
+    </div>
+
+    <div class="star-item">
+      <div class="star-label">Review guide — write this exactly</div>
+      The endocrine system uses hormones carried in the bloodstream for slower, longer-lasting regulation.
+    </div>
+
+    <div class="clinical">
+      <div class="clinical-label">Clinical Connection</div>
+      <p>The endocrine system is the target of some of the most common medical interventions:</p>
+      <ul>
+        <li><strong>Type 1 diabetes</strong> — the pancreas cannot produce insulin (an endocrine hormone). Without insulin, cells cannot take up glucose from blood. Treatment: exogenous insulin injection — replacing what the gland cannot make</li>
+        <li><strong>Hypothyroidism</strong> — the thyroid gland underproduces thyroid hormone, slowing metabolism system-wide. Treatment: daily oral thyroid hormone (levothyroxine) — a hormone replacement that travels through the bloodstream to every metabolically active cell</li>
+        <li><strong>Hormonal contraceptives</strong> — synthetic estrogen and progesterone in the bloodstream suppress the hormonal signals that trigger ovulation. The entire reproductive cycle is regulated endocrinologically</li>
+        <li><strong>Corticosteroids (prednisone)</strong> — synthetic cortisol delivered systemically. Because cortisol receptors exist on almost every cell type, the effect is broad — useful for systemic inflammation, but side effects are widespread for the same reason</li>
+        <li><strong>Endocrine disruptors</strong> — chemicals (BPA, certain pesticides) that mimic or block hormones by binding to hormone receptors. A public health issue because small concentrations can have large, system-wide effects</li>
+      </ul>
+    </div>
+
+    <div class="qs-header">5 Questions — all correct to continue</div>
+
+    <div class="q" id="s3q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-text">A patient with Type 1 diabetes cannot produce insulin. Their cells are structurally normal and blood flow is intact. Why can't their cells take up glucose despite having everything else they need?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s3q1','wrong')">Without insulin, the nervous system cannot signal cells to absorb glucose</button>
+        <button class="opt" onclick="pick(this,'s3q1','correct')">Insulin is the chemical signal (hormone) that tells cells to take up glucose — without it, the message never arrives, and cells cannot respond even though their machinery is functional</button>
+        <button class="opt" onclick="pick(this,'s3q1','wrong')">Glucose molecules are too large to enter cells without being broken down first by the liver</button>
+        <button class="opt" onclick="pick(this,'s3q1','wrong')">The pancreas also controls blood flow to cells — without insulin, circulation to tissues is reduced</button>
+      </div>
+      <div class="q-feedback" id="s3q1-fb"></div>
+    </div>
+
+    <div class="q" id="s3q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-text">Prednisone (synthetic cortisol) is prescribed for a patient with severe inflammation in one knee joint. The patient develops elevated blood sugar, mood changes, and disrupted sleep — all in addition to reduced knee inflammation. What property of the endocrine system explains why a treatment targeting one problem affects so many others?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s3q2','wrong')">Prednisone converts to a neurotransmitter in the brain, producing widespread neurological effects</button>
+        <button class="opt" onclick="pick(this,'s3q2','wrong')">The drug was misdosed — targeted doses should only affect the knee</button>
+        <button class="opt" onclick="pick(this,'s3q2','correct')">Hormones travel through the bloodstream and act on every cell that has the matching receptor — cortisol receptors exist on nearly every cell type, so a systemic dose produces system-wide effects by design</button>
+        <button class="opt" onclick="pick(this,'s3q2','wrong')">Prednisone activates the nervous system broadly, triggering secondary effects across organ systems</button>
+      </div>
+      <div class="q-feedback" id="s3q2-fb"></div>
+    </div>
+
+    <div class="q" id="s3q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-text">An endocrine disruptor is a chemical that mimics a hormone and binds to hormone receptors without producing the correct response. Why can even a very small amount of an endocrine disruptor cause large, body-wide effects?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s3q3','wrong')">Small molecules travel faster through the bloodstream and reach targets before real hormones can</button>
+        <button class="opt" onclick="pick(this,'s3q3','correct')">Hormones operate at very low concentrations and reach every cell with the matching receptor — a disruptor that competes at that level can jam signaling body-wide, since the broadcast system has no geographic limit</button>
+        <button class="opt" onclick="pick(this,'s3q3','wrong')">Endocrine disruptors only affect the nervous system, which then triggers widespread endocrine changes</button>
+        <button class="opt" onclick="pick(this,'s3q3','wrong')">Small amounts concentrate in the liver, which amplifies the signal before distributing it</button>
+      </div>
+      <div class="q-feedback" id="s3q3-fb"></div>
+    </div>
+
+    <div class="q" id="s3q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-text">The cortisol awakening response begins hours before the person wakes up. At what step in the feedback loop (Stimulus → Receptor → Control Center → Effector → Response) does this process initiate, and what acts as the stimulus?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s3q4','wrong')">The stimulus is the alarm — the body cannot initiate a hormonal response without an external trigger</button>
+        <button class="opt" onclick="pick(this,'s3q4','wrong')">The effector initiates on its own — the adrenal gland releases cortisol without waiting for a control center signal</button>
+        <button class="opt" onclick="pick(this,'s3q4','correct')">The stimulus is the body's internal circadian clock — the hypothalamus (control center) detects the time signal and triggers the adrenal glands (effectors) to release cortisol hours before waking, showing the loop can be driven by internal biological timing, not just external events</button>
+        <button class="opt" onclick="pick(this,'s3q4','wrong')">The receptor in the skin detects decreasing nighttime temperature and triggers cortisol release</button>
+      </div>
+      <div class="q-feedback" id="s3q4-fb"></div>
+    </div>
+
+    <div class="q" id="s3q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-text">Hypothyroidism is treated with daily oral levothyroxine (synthetic thyroid hormone). The drug must be taken every day indefinitely. What does this treatment regimen tell you about how the endocrine system maintains regulation — and what happens when a gland fails?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s3q5','wrong')">It tells you that hormones are produced once and stored permanently — the gland failed to store enough</button>
+        <button class="opt" onclick="pick(this,'s3q5','wrong')">It tells you the nervous system can compensate for lost hormone production if given enough time</button>
+        <button class="opt" onclick="pick(this,'s3q5','correct')">The endocrine system requires ongoing hormone production and release — regulation is a continuous process, not a one-time event. When the gland cannot produce the hormone, the signal disappears and every target cell loses its regulatory input. Daily replacement is required because hormone levels must be continuously maintained</button>
+        <button class="opt" onclick="pick(this,'s3q5','wrong')">It tells you the liver breaks down hormones too quickly — daily dosing compensates for rapid degradation only</button>
+      </div>
+      <div class="q-feedback" id="s3q5-fb"></div>
+    </div>
+
+    <div class="gate-msg" id="s3-gate">Get all 5 correct to unlock the next section.</div>
+    <button class="next-btn" id="s3-next" onclick="unlockNext(3)">Move to Comparison and Coordination &#8594;</button>
+  </div>
+</div>
+
+<!-- ===== SECTION 4: COMPARISON AND COORDINATION ===== -->
+<div class="card locked" id="sec4">
+  <div class="card-header">
+    <div class="num">4</div>
+    <div><div class="card-title">Comparison and Coordination</div><div class="card-sub">Not competing — coordinating</div></div>
+    <div class="done-mark">&#10003;</div>
+  </div>
+  <div class="card-body">
+
+    <div class="block">
+      <h3>Direct comparison</h3>
+    </div>
+
+    <table class="comp-table">
+      <thead><tr><th>Feature</th><th class="ns">Nervous System</th><th class="es">Endocrine System</th></tr></thead>
+      <tbody>
+        <tr><td>Signal type</td><td class="ns">Electrical impulse through neurons</td><td class="es">Hormone in the bloodstream</td></tr>
+        <tr><td>Speed</td><td class="ns">Milliseconds</td><td class="es">Seconds to hours</td></tr>
+        <tr><td>Duration</td><td class="ns">Brief — stops with stimulus</td><td class="es">Long-lasting — outlasts signal</td></tr>
+        <tr><td>Target</td><td class="ns">Specific / localized</td><td class="es">Broad / widespread</td></tr>
+        <tr><td>Best for</td><td class="ns">Immediate emergency response</td><td class="es">Sustained long-term regulation</td></tr>
+      </tbody>
+    </table>
+
+    <div class="block">
+      <h3>They coordinate — the startle response</h3>
+      <p>You get startled. In under a second, the <strong>nervous system fires</strong> — heart rate spikes, muscles tense, pupils dilate. Then the <strong>endocrine system follows</strong> — adrenaline (epinephrine) floods the bloodstream, sustaining that heightened state for minutes after the initial trigger fades.</p>
+      <p style="margin-top:.5rem;">The nervous system cannot sustain the response on its own — it fires fast but stops fast. The endocrine system cannot initiate the response instantly — it's too slow. Together, they cover the full biological range: immediate ignition + sustained fuel.</p>
+    </div>
+
+    <div class="star-item">
+      <div class="star-label">Review guide — write this exactly</div>
+      Both nervous and endocrine systems participate in feedback loops to maintain homeostasis.
+    </div>
+
+    <div class="star-item">
+      <div class="star-label">Review guide — write this exactly</div>
+      Different time scales of regulation require different control mechanisms.
+    </div>
+
+    <div class="clinical">
+      <div class="clinical-label">Clinical Connection — Beta Blockers</div>
+      <p>Beta blockers (e.g., metoprolol, atenolol) are one of the most prescribed drug classes in medicine. They work by blocking beta-adrenergic receptors — the same receptors that adrenaline binds to during the fight-or-flight response.</p>
+      <ul>
+        <li>When adrenaline is released (endocrine signal), it normally accelerates heart rate and increases blood pressure</li>
+        <li>Beta blockers occupy those receptors without activating them — the endocrine signal arrives but cannot produce its effect</li>
+        <li>Result: blunted stress response, lower heart rate, lower blood pressure</li>
+        <li>Used for: hypertension, heart failure, anxiety, post-MI management</li>
+      </ul>
+      <p style="margin-top:.5rem;">This is a drug that works at the interface of both systems — blocking an endocrine signal's effect on a target that is also regulated by the nervous system.</p>
+    </div>
+
+    <div class="qs-header">5 Questions — all correct to continue</div>
+
+    <div class="q" id="s4q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-text">A student says: "The endocrine system is slower, so the nervous system should handle everything." Using the comparison table and the concept of physiological design, explain why this reasoning is flawed.</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s4q1','wrong')">The student is partially correct — the nervous system does handle the majority of regulatory functions</button>
+        <button class="opt" onclick="pick(this,'s4q1','correct')">Speed is only one dimension of regulation. The endocrine system's breadth and duration make it irreplaceable for sustained, system-wide coordination — processes the nervous system physically cannot maintain. Each system is optimized for a different type of problem, not competing for the same job</button>
+        <button class="opt" onclick="pick(this,'s4q1','wrong')">The student is correct for short-term regulation but wrong for reflexes, which require both systems simultaneously</button>
+        <button class="opt" onclick="pick(this,'s4q1','wrong')">The nervous system is actually slower than commonly believed — the endocrine system handles most fast responses</button>
+      </div>
+      <div class="q-feedback" id="s4q1-fb"></div>
+    </div>
+
+    <div class="q" id="s4q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-text">A patient taking a beta blocker is in a near-accident and feels almost no spike in heart rate, even though they experienced intense psychological fear. Which part of the normal startle response is being blocked, and at what point in the feedback loop?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s4q2','wrong')">The nervous system's initial firing is blocked — the patient cannot generate an electrical impulse in response to fear</button>
+        <button class="opt" onclick="pick(this,'s4q2','wrong')">The adrenal gland is blocked from releasing adrenaline — the endocrine signal never enters the bloodstream</button>
+        <button class="opt" onclick="pick(this,'s4q2','correct')">The endocrine signal (adrenaline) is released normally and travels through the bloodstream — but at the effector level, the receptor is blocked. The hormone arrives but cannot bind and produce its effect on the heart</button>
+        <button class="opt" onclick="pick(this,'s4q2','wrong')">The control center (hypothalamus) is blocked — it cannot initiate either the nervous or endocrine response</button>
+      </div>
+      <div class="q-feedback" id="s4q2-fb"></div>
+    </div>
+
+    <div class="q" id="s4q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-text">During the startle response, the nervous system fires first and the endocrine system follows. What would happen if ONLY the nervous system fired and the endocrine system did not follow?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s4q3','wrong')">Nothing different — the nervous system alone is sufficient to sustain the full stress response</button>
+        <button class="opt" onclick="pick(this,'s4q3','correct')">The immediate response (heart rate spike, muscle tension, pupil dilation) would occur normally but would fade within seconds — without adrenaline sustaining the heightened state, the body would return to baseline almost immediately after the nervous signal stops</button>
+        <button class="opt" onclick="pick(this,'s4q3','wrong')">The response would be amplified — removing endocrine input removes the body's braking mechanism</button>
+        <button class="opt" onclick="pick(this,'s4q3','wrong')">The nervous system would compensate by firing repeatedly, simulating the sustained effect of adrenaline</button>
+      </div>
+      <div class="q-feedback" id="s4q3-fb"></div>
+    </div>
+
+    <div class="q" id="s4q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-text">The second starred statement says "different time scales of regulation require different control mechanisms." Apply this logic: why does blood glucose regulation use the endocrine system rather than the nervous system, even though glucose levels can change within minutes after a meal?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s4q4','wrong')">Because the nervous system cannot detect chemical changes in the blood — it only responds to physical stimuli</button>
+        <button class="opt" onclick="pick(this,'s4q4','correct')">Blood glucose regulation requires coordinating millions of liver, muscle, and fat cells simultaneously and sustaining that coordination across hours — the endocrine system's broad reach and long duration match that job. The nervous system could react fast but could not broadcast to all those cells at once or sustain the effect</button>
+        <button class="opt" onclick="pick(this,'s4q4','wrong')">Glucose is a hormone itself — it travels through the bloodstream, so only the endocrine system can detect it</button>
+        <button class="opt" onclick="pick(this,'s4q4','wrong')">The nervous system is too fast — it would over-correct glucose levels before cells could respond appropriately</button>
+      </div>
+      <div class="q-feedback" id="s4q4-fb"></div>
+    </div>
+
+    <div class="q" id="s4q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-text">Both starred statements in this section are connected. How does the first ("both systems participate in feedback loops") relate to the second ("different time scales require different mechanisms")?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s4q5','wrong')">They don't relate — the first describes structure and the second describes speed, which are unrelated concepts</button>
+        <button class="opt" onclick="pick(this,'s4q5','wrong')">The second contradicts the first — if they use different mechanisms, they cannot be participating in the same loop</button>
+        <button class="opt" onclick="pick(this,'s4q5','correct')">The first establishes that both systems share the same goal (homeostasis via feedback). The second explains why one system isn't enough — maintaining homeostasis across all physiological time scales requires two different messengers operating within those shared loops. The goal is unified; the tools are necessarily different</button>
+        <button class="opt" onclick="pick(this,'s4q5','wrong')">The second is a consequence of the first — because they share loops, they had to evolve different speeds to avoid interfering with each other</button>
+      </div>
+      <div class="q-feedback" id="s4q5-fb"></div>
+    </div>
+
+    <div class="gate-msg" id="s4-gate">Get all 5 correct to unlock the next section.</div>
+    <button class="next-btn" id="s4-next" onclick="unlockNext(4)">Move to Apply It &#8594;</button>
+  </div>
+</div>
+
+<!-- ===== SECTION 5: APPLY IT ===== -->
+<div class="card locked" id="sec5">
+  <div class="card-header">
+    <div class="num">5</div>
+    <div><div class="card-title">Apply It</div><div class="card-sub">Which system handles this?</div></div>
+    <div class="done-mark">&#10003;</div>
+  </div>
+  <div class="card-body">
+
+    <div class="block">
+      <h3>Apply your reasoning</h3>
+      <p>Each scenario below requires you to identify which control system is responsible — and <strong>why</strong>. Some involve both. Use speed, target specificity, and duration as your reasoning framework. These are the same scenarios from class.</p>
+    </div>
+
+    <div class="qs-header">5 Questions — all correct to finish</div>
+
+    <div class="q" id="s5q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-text">You slam on the brakes when a car cuts you off. Your foot moves before your conscious brain has processed the full threat. Which system — and what specifically about it — makes this possible?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s5q1','wrong')">Endocrine — adrenaline reaches your leg muscles within seconds and triggers the brake response</button>
+        <button class="opt" onclick="pick(this,'s5q1','correct')">Nervous system — electrical impulses traveling at up to 120 m/s allow a motor response to begin before the full sensory signal has even been consciously processed. Speed and specificity (signal reaches exactly the right muscle) are what make this work</button>
+        <button class="opt" onclick="pick(this,'s5q1','wrong')">Both equally — the nervous system detects the car and the endocrine system drives the foot movement</button>
+        <button class="opt" onclick="pick(this,'s5q1','wrong')">Neither — this is a voluntary conscious action that doesn't involve either control system</button>
+      </div>
+      <div class="q-feedback" id="s5q1-fb"></div>
+    </div>
+
+    <div class="q" id="s5q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-text">Your body begins preparing for sleep two hours before you feel tired — melatonin rises, core body temperature drops, alertness decreases. Which system drives this, and why couldn't the other system handle it?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s5q2','wrong')">Nervous system — sleep preparation is a reflex triggered by decreasing light levels on retinal receptors</button>
+        <button class="opt" onclick="pick(this,'s5q2','correct')">Endocrine system — melatonin is a hormone released gradually into the bloodstream, producing slow, sustained, system-wide changes in alertness, temperature, and metabolism. The nervous system cannot sustain a signal for hours or coordinate simultaneous changes across all those cell types at once</button>
+        <button class="opt" onclick="pick(this,'s5q2','wrong')">Both equally — the nervous system initiates it and the endocrine system sustains it the same way the startle response works</button>
+        <button class="opt" onclick="pick(this,'s5q2','wrong')">Neither — sleep preparation is passive and does not involve active regulation</button>
+      </div>
+      <div class="q-feedback" id="s5q2-fb"></div>
+    </div>
+
+    <div class="q" id="s5q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-text">Puberty unfolds over several years — bone growth, fat redistribution, reproductive organ development, and behavioral changes all occur gradually and simultaneously across the entire body. Which system handles this, and what would happen if the nervous system tried to do it instead?</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s5q3','wrong')">Nervous system — the brain coordinates puberty through electrical signals sent to developing organs</button>
+        <button class="opt" onclick="pick(this,'s5q3','correct')">Endocrine system — hormones like estrogen, testosterone, and growth hormone travel through the bloodstream and drive simultaneous changes in many tissue types over years. The nervous system fires briefly and stops — it cannot sustain a signal continuously for years without massive cell fatigue and damage, and it cannot broadcast to bone, muscle, fat, skin, and reproductive organs all at once</button>
+        <button class="opt" onclick="pick(this,'s5q3','wrong')">Both — the nervous system begins puberty and the endocrine system sustains it the same way the startle response works</button>
+        <button class="opt" onclick="pick(this,'s5q3','wrong')">Endocrine system — but only because puberty involves reproductive organs which are not innervated by nerves</button>
+      </div>
+      <div class="q-feedback" id="s5q3-fb"></div>
+    </div>
+
+    <div class="q" id="s5q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-text">You get startled by a sudden loud noise. Your heart pounds instantly, then stays elevated for several minutes even after you realize there was no real threat. Assign each phase to a system and explain the handoff.</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s5q4','wrong')">Endocrine for both phases — adrenaline is fast enough to cause the instant spike and long-lasting enough to sustain it</button>
+        <button class="opt" onclick="pick(this,'s5q4','wrong')">Nervous for both phases — electrical signals sustain the elevated heart rate until you consciously calm down</button>
+        <button class="opt" onclick="pick(this,'s5q4','correct')">Nervous system fires first — in milliseconds, electrical signals spike heart rate and tense muscles. Then the endocrine system follows — adrenaline released into the bloodstream sustains the elevated state for minutes after the nervous signal has already stopped. This is coordination, not competition: one ignites, the other fuels</button>
+        <button class="opt" onclick="pick(this,'s5q4','wrong')">The systems alternate — nervous fires, then endocrine, then nervous again in a cycle until the threat passes</button>
+      </div>
+      <div class="q-feedback" id="s5q4-fb"></div>
+    </div>
+
+    <div class="q" id="s5q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-text">A woman's body sustains a pregnancy for nine months — maintaining uterine environment, suppressing immune rejection of the fetus, driving fetal development, and ultimately triggering labor at the right time. Identify the system responsible and connect it back to the two starred statements from Section 4.</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this,'s5q5','wrong')">Nervous system — the brain monitors the pregnancy and sends continuous nerve signals to the uterus and placenta</button>
+        <button class="opt" onclick="pick(this,'s5q5','wrong')">Both equally — the nervous system maintains the pregnancy and the endocrine system triggers labor</button>
+        <button class="opt" onclick="pick(this,'s5q5','correct')">Endocrine system — hormones like hCG, progesterone, estrogen, and eventually oxytocin regulate the entire nine months through the bloodstream. This connects directly to both starred statements: (1) the endocrine system participates in feedback loops — oxytocin and the Ferguson reflex at labor are positive feedback; (2) nine months of sustained regulation across multiple tissue types is exactly the time scale that requires a hormonal, not electrical, mechanism</button>
+        <button class="opt" onclick="pick(this,'s5q5','wrong')">Endocrine — but the starred statements don't apply here because pregnancy is reproductive, not regulatory</button>
+      </div>
+      <div class="q-feedback" id="s5q5-fb"></div>
+    </div>
+
+    <div class="gate-msg" id="s5-gate">Get all 5 correct to finish the lesson.</div>
+    <button class="next-btn" id="s5-next" onclick="unlockNext(5)">Lesson complete &#10003;</button>
+  </div>
+</div>
+
+<div class="done-banner" id="doneBanner">
+  <h2>Lesson 1.4 Complete</h2>
+  <p>Make sure your review guide has both starred statements from Section 4 written exactly as they appear. You will see them again on the final exam.</p>
+</div>
+
+</main>
+
+<script>
+var state={
+  s1q1:null,s1q2:null,s1q3:null,s1q4:null,s1q5:null,
+  s2q1:null,s2q2:null,s2q3:null,s2q4:null,s2q5:null,
+  s3q1:null,s3q2:null,s3q3:null,s3q4:null,s3q5:null,
+  s4q1:null,s4q2:null,s4q3:null,s4q4:null,s4q5:null,
+  s5q1:null,s5q2:null,s5q3:null,s5q4:null,s5q5:null
+};
+var secDone={1:false,2:false,3:false,4:false,5:false};
+
+function pick(btn,qid,result){
+  if(state[qid]==='correct')return;
+  var opts=btn.parentElement.querySelectorAll('.opt');
+  var fb=document.getElementById(qid+'-fb');
+  opts.forEach(function(b){b.classList.remove('correct','wrong');});
+  if(result==='correct'){
+    state[qid]='correct';
+    btn.classList.add('correct');
+    opts.forEach(function(b){b.disabled=true;});
+    fb.textContent='Correct.';
+    fb.className='q-feedback show ok';
+    checkSection(parseInt(qid[1]));
+  } else {
+    state[qid]='wrong';
+    btn.classList.add('wrong');
+    fb.textContent='Not quite — re-read the section and try again.';
+    fb.className='q-feedback show no';
+  }
+}
+
+function checkSection(sec){
+  var qs=['s'+sec+'q1','s'+sec+'q2','s'+sec+'q3','s'+sec+'q4','s'+sec+'q5'];
+  var allCorrect=qs.every(function(q){return state[q]==='correct';});
+  var gate=document.getElementById('s'+sec+'-gate');
+  var next=document.getElementById('s'+sec+'-next');
+  if(allCorrect){
+    if(gate)gate.classList.remove('show');
+    if(next)next.classList.add('show');
+  } else {
+    var anyAnswered=qs.some(function(q){return state[q]!==null;});
+    if(anyAnswered&&!allCorrect){if(gate)gate.classList.add('show');}
+  }
+}
+
+function unlockNext(sec){
+  secDone[sec]=true;
+  document.getElementById('sec'+sec).classList.add('done');
+  updateProgress();
+  if(sec<5){
+    var next=document.getElementById('sec'+(sec+1));
+    next.classList.remove('locked');
+    next.classList.add('unlocked');
+    setTimeout(function(){next.scrollIntoView({behavior:'smooth',block:'start'});},200);
+  } else {
+    document.getElementById('doneBanner').classList.add('show');
+    setTimeout(function(){document.getElementById('doneBanner').scrollIntoView({behavior:'smooth'});},200);
+  }
+}
+
+function updateProgress(){
+  var done=Object.values(secDone).filter(Boolean).length;
+  document.getElementById('progFill').style.width=(done/5*100)+'%';
+  document.getElementById('progLabel').textContent=done+' of 5 sections complete';
+}
+</script>
+</body>
+</html>
