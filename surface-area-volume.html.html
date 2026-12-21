@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surface Area to Volume — Worksheet Practice</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Georgia,serif;background:#0d1a0d;color:#e8efe8;min-height:100vh;}
+
+header{background:#0a140a;border-bottom:2px solid #3a7a3a;padding:1.75rem 1.5rem 1.25rem;text-align:center;}
+header .lesson-tag{font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#3a7a3a;margin-bottom:.4rem;}
+header h1{font-size:1.4rem;font-weight:700;color:#f0f5f0;margin-bottom:.2rem;}
+header p{font-size:.87rem;color:#6a8a6a;font-style:italic;}
+.prog-wrap{background:#1a2a1a;border-radius:99px;height:5px;margin-top:1rem;overflow:hidden;}
+.prog-fill{background:#4aaa4a;height:100%;border-radius:99px;width:0%;transition:width .5s ease;}
+.prog-label{font-size:.72rem;color:#4a6a4a;margin-top:.35rem;}
+
+main{max-width:700px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+
+/* ---- CARDS ---- */
+.card{background:#111a11;border-radius:10px;border:1px solid #1e2e1e;margin-bottom:1.4rem;overflow:hidden;display:none;}
+.card.active{display:block;}
+.card.done-card .card-header{background:#142014;}
+
+.card-header{background:#0d160d;border-bottom:1px solid #1e2e1e;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.7rem;}
+.num{width:30px;height:30px;border-radius:50%;background:#3a7a3a;color:#f0f5f0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;}
+.card-title{font-size:.97rem;font-weight:700;color:#f0f5f0;}
+.card-sub{font-size:.74rem;color:#4a6a4a;margin-top:2px;}
+.done-mark{margin-left:auto;color:#4aaa4a;font-size:1.1rem;font-weight:700;display:none;}
+.card.done-card .done-mark{display:block;}
+
+.card-body{padding:1.1rem 1.25rem;}
+
+/* ---- REFERENCE BOX ---- */
+.ref-box{background:#0a1a0a;border:1px solid #2a4a2a;border-radius:8px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.83rem;color:#9ab89a;line-height:1.7;}
+.ref-box strong{color:#f0f5f0;}
+.ref-box .formula-row{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:.4rem;}
+.ref-box .formula{background:#111a11;border:1px solid #2a3a2a;border-radius:5px;padding:.3rem .7rem;font-size:.8rem;color:#c8dec8;}
+
+/* ---- STEP ---- */
+.step{margin-bottom:1.2rem;display:none;}
+.step.active-step{display:block;}
+
+.step-label{font-size:.65rem;font-weight:700;color:#3a6a3a;text-transform:uppercase;letter-spacing:.09em;margin-bottom:.35rem;}
+.step-q{font-size:.92rem;font-weight:700;color:#f0f5f0;line-height:1.5;margin-bottom:.6rem;}
+.step-visual{font-size:.82rem;color:#8aaa8a;margin-bottom:.5rem;font-style:italic;}
+
+/* MC options */
+.opts{display:flex;flex-direction:column;gap:.32rem;margin-bottom:.5rem;}
+.opt{background:#0d160d;border:1px solid #1e2e1e;border-radius:6px;padding:.55rem .85rem;text-align:left;font-size:.86rem;cursor:pointer;color:#b8cfb8;line-height:1.4;font-family:Georgia,serif;width:100%;transition:background .12s,border-color .12s;}
+.opt:hover:not(:disabled){background:#142014;border-color:#3a5a3a;}
+.opt.correct{background:#0a200a;border-color:#4aaa4a;color:#9adf9a;font-weight:700;cursor:default;}
+.opt.wrong{background:#200a0a;border-color:#8a3a3a;color:#df9a9a;cursor:default;}
+.opt:disabled{cursor:default;}
+
+/* Type-in input */
+.input-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;}
+.num-input{background:#0d160d;border:1px solid #2a4a2a;border-radius:6px;padding:.5rem .75rem;font-size:.95rem;color:#f0f5f0;font-family:Georgia,serif;width:130px;outline:none;transition:border-color .15s;}
+.num-input:focus{border-color:#4aaa4a;}
+.num-input.correct-input{border-color:#4aaa4a;background:#0a200a;color:#9adf9a;}
+.num-input.wrong-input{border-color:#8a3a3a;background:#200a0a;color:#df9a9a;}
+.unit-label{font-size:.85rem;color:#8aaa8a;}
+.check-btn{background:#2a5a2a;border:none;border-radius:6px;padding:.5rem .9rem;color:#f0f5f0;font-size:.85rem;font-weight:700;cursor:pointer;font-family:Georgia,serif;transition:background .12s;}
+.check-btn:hover{background:#3a7a3a;}
+.check-btn:disabled{background:#1a2a1a;color:#4a5a4a;cursor:default;}
+
+/* Feedback */
+.feedback{font-size:.82rem;padding:.4rem .75rem;border-radius:5px;display:none;line-height:1.5;margin-top:.2rem;}
+.feedback.show{display:block;}
+.feedback.ok{background:#0a200a;color:#9adf9a;border-left:2px solid #4aaa4a;}
+.feedback.no{background:#200a0a;color:#df9a9a;border-left:2px solid #8a3a3a;}
+.hint{margin-top:.35rem;font-size:.81rem;color:#c8a84a;line-height:1.55;display:none;}
+.hint.show{display:block;}
+
+/* Progress within card */
+.step-progress{display:flex;gap:.4rem;margin-bottom:1rem;}
+.sp-dot{width:10px;height:10px;border-radius:50%;background:#1e2e1e;transition:background .3s;}
+.sp-dot.done{background:#4aaa4a;}
+.sp-dot.active{background:#8aaa8a;}
+
+/* Advance button */
+.advance-btn{display:none;width:100%;margin-top:.9rem;padding:.65rem;background:#3a7a3a;color:#f0f5f0;border:none;border-radius:7px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:Georgia,serif;transition:background .15s;}
+.advance-btn.show{display:block;}
+.advance-btn:hover{background:#4a9a4a;}
+
+/* Summary row */
+.summary-table{width:100%;border-collapse:collapse;font-size:.83rem;margin-top:.5rem;}
+.summary-table th{background:#142014;color:#4aaa4a;padding:.45rem .7rem;text-align:left;border-bottom:1px solid #2a4a2a;font-weight:700;}
+.summary-table td{padding:.42rem .7rem;border-bottom:1px solid #1a2a1a;color:#c8dec8;}
+.summary-table td:first-child{color:#f0f5f0;font-weight:700;}
+.summary-table .highlight{color:#4aff4a;font-weight:700;}
+
+/* Finish banner */
+.finish-banner{display:none;background:#0a1e0a;border:1px solid #4aaa4a;border-radius:10px;padding:1.4rem 1.25rem;margin-top:.5rem;}
+.finish-banner.show{display:block;}
+.finish-banner h2{font-size:1.05rem;font-weight:700;color:#4aaa4a;margin-bottom:.5rem;}
+.finish-banner p{font-size:.87rem;color:#9ab89a;line-height:1.65;margin-bottom:.5rem;}
+.finish-banner ul{padding-left:1.1rem;}
+.finish-banner li{font-size:.86rem;color:#9ab89a;line-height:1.7;margin-bottom:.2rem;}
+.finish-banner strong{color:#f0f5f0;}
+
+/* Calc helper */
+.calc-helper{background:#0a1a0a;border:1px solid #2a3a2a;border-radius:8px;padding:.75rem 1rem;margin-bottom:.9rem;font-size:.82rem;}
+.calc-helper-label{font-size:.63rem;font-weight:700;color:#3a6a3a;text-transform:uppercase;letter-spacing:.09em;margin-bottom:.5rem;}
+.calc-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.3rem;}
+.calc-row label{font-size:.8rem;color:#8aaa8a;width:130px;flex-shrink:0;}
+.calc-row input[type=number]{background:#111a11;border:1px solid #2a3a2a;border-radius:5px;padding:.3rem .6rem;font-size:.88rem;color:#f0f5f0;font-family:Georgia,serif;width:100px;outline:none;}
+.calc-row input[type=number]:focus{border-color:#4aaa4a;}
+.calc-row .eq{font-size:.85rem;color:#4a6a4a;}
+.calc-row .result{font-size:.92rem;font-weight:700;color:#4aff4a;min-width:60px;}
+.calc-row button{background:#1a3a1a;border:1px solid #2a5a2a;border-radius:5px;padding:.28rem .65rem;font-size:.78rem;color:#9adf9a;cursor:pointer;font-family:Georgia,serif;}
+.calc-row button:hover{background:#2a4a2a;}
+
+@media(max-width:480px){
+  .input-row{gap:.4rem;}
+  .num-input{width:110px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="lesson-tag">Biology — Cell Size Activity</div>
+  <h1>Surface Area to Volume — Worksheet Walk-Through</h1>
+  <p>Complete the first two cube sizes here, then finish the rest on your worksheet.</p>
+  <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+  <p class="prog-label" id="progLabel">0 of 2 cubes complete</p>
+</header>
+
+<main>
+
+<!-- ========== CUBE 1: 0.25 cm — MULTIPLE CHOICE ========== -->
+<div class="card active" id="cube1">
+  <div class="card-header">
+    <div class="num">1</div>
+    <div>
+      <div class="card-title">Cube 1 — Side length: 0.25 cm</div>
+      <div class="card-sub">Multiple choice — select the correct answer for each step</div>
+    </div>
+    <div class="done-mark">&#10003;</div>
+  </div>
+  <div class="card-body">
+
+    <div class="ref-box">
+      <strong>Formulas to use:</strong>
+      <div class="formula-row">
+        <span class="formula">Area of 1 side = l × w</span>
+        <span class="formula">Total SA = area of 1 side × 6</span>
+        <span class="formula">Volume = l × w × h</span>
+        <span class="formula">SA:V ratio = Total SA ÷ Volume → reduce to X:1</span>
+      </div>
+    </div>
+
+    <div class="step-progress" id="c1-dots">
+      <div class="sp-dot active" id="c1d1"></div>
+      <div class="sp-dot" id="c1d2"></div>
+      <div class="sp-dot" id="c1d3"></div>
+      <div class="sp-dot" id="c1d4"></div>
+    </div>
+
+    <!-- Step 1: area of 1 side -->
+    <div class="step active-step" id="c1s1">
+      <div class="step-label">Step 1 of 4</div>
+      <div class="step-q">What is the area of ONE side of the cube?</div>
+      <div class="step-visual">Each side is a square. Side length = 0.25 cm<br>Area of 1 side = 0.25 × 0.25 = ?</div>
+      <div class="opts" id="c1s1-opts">
+        <button class="opt" onclick="mc('c1s1','wrong',this)">0.5 cm²</button>
+        <button class="opt" onclick="mc('c1s1','correct',this)">0.0625 cm²</button>
+        <button class="opt" onclick="mc('c1s1','wrong',this)">0.25 cm²</button>
+        <button class="opt" onclick="mc('c1s1','wrong',this)">0.125 cm²</button>
+      </div>
+      <div class="feedback" id="c1s1-fb"></div>
+      <div class="hint" id="c1s1-hint">Hint: 0.25 × 0.25 — multiply 25 × 25 = 625, then move the decimal point 4 places left (2 decimal places × 2 = 4). Answer: 0.0625</div>
+      <button class="advance-btn" id="c1s1-next" onclick="nextStep('c1',1)">Next step &#8594;</button>
+    </div>
+
+    <!-- Step 2: total SA -->
+    <div class="step" id="c1s2">
+      <div class="step-label">Step 2 of 4</div>
+      <div class="step-q">What is the TOTAL Surface Area of the cube?</div>
+      <div class="step-visual">A cube has 6 identical sides.<br>Total SA = 0.0625 × 6 = ?</div>
+      <div class="opts" id="c1s2-opts">
+        <button class="opt" onclick="mc('c1s2','wrong',this)">0.625 cm²</button>
+        <button class="opt" onclick="mc('c1s2','wrong',this)">0.25 cm²</button>
+        <button class="opt" onclick="mc('c1s2','correct',this)">0.375 cm²</button>
+        <button class="opt" onclick="mc('c1s2','wrong',this)">0.0625 cm²</button>
+      </div>
+      <div class="feedback" id="c1s2-fb"></div>
+      <div class="hint" id="c1s2-hint">Hint: Multiply 0.0625 × 6. Think of it as 625 × 6 = 3750, then move the decimal 4 places left → 0.3750 → 0.375 cm²</div>
+      <button class="advance-btn" id="c1s2-next" onclick="nextStep('c1',2)">Next step &#8594;</button>
+    </div>
+
+    <!-- Step 3: volume -->
+    <div class="step" id="c1s3">
+      <div class="step-label">Step 3 of 4</div>
+      <div class="step-q">What is the Volume of the cube?</div>
+      <div class="step-visual">Volume = l × w × h — all three sides are equal.<br>Volume = 0.25 × 0.25 × 0.25 = ?</div>
+      <div class="opts" id="c1s3-opts">
+        <button class="opt" onclick="mc('c1s3','wrong',this)">0.0625 cm³</button>
+        <button class="opt" onclick="mc('c1s3','wrong',this)">0.1875 cm³</button>
+        <button class="opt" onclick="mc('c1s3','wrong',this)">0.025 cm³</button>
+        <button class="opt" onclick="mc('c1s3','correct',this)">0.015625 cm³</button>
+      </div>
+      <div class="feedback" id="c1s3-fb"></div>
+      <div class="hint" id="c1s3-hint">Hint: 0.25 × 0.25 = 0.0625 (from Step 1). Now multiply 0.0625 × 0.25. Think: 625 × 25 = 15625, then move decimal 6 places left → 0.015625 cm³</div>
+      <button class="advance-btn" id="c1s3-next" onclick="nextStep('c1',3)">Next step &#8594;</button>
+    </div>
+
+    <!-- Step 4: ratio -->
+    <div class="step" id="c1s4">
+      <div class="step-label">Step 4 of 4</div>
+      <div class="step-q">What is the SA:Volume ratio, reduced to X:1?</div>
+      <div class="step-visual">Ratio = Total SA ÷ Volume<br>= 0.375 ÷ 0.015625 = ?<br><em>Then write as X:1</em></div>
+      <div class="opts" id="c1s4-opts">
+        <button class="opt" onclick="mc('c1s4','wrong',this)">6:1</button>
+        <button class="opt" onclick="mc('c1s4','wrong',this)">12:1</button>
+        <button class="opt" onclick="mc('c1s4','correct',this)">24:1</button>
+        <button class="opt" onclick="mc('c1s4','wrong',this)">48:1</button>
+      </div>
+      <div class="feedback" id="c1s4-fb"></div>
+      <div class="hint" id="c1s4-hint">Hint: 0.375 ÷ 0.015625 — try multiplying both by 1000 to clear decimals: 375 ÷ 15.625 = 24. So the ratio is 24:1</div>
+      <button class="advance-btn" id="c1s4-next" onclick="finishCube(1)">See Cube 1 summary &#8594;</button>
+    </div>
+
+    <!-- Summary -->
+    <div class="step" id="c1-summary">
+      <div class="step-label">Cube 1 Complete</div>
+      <p style="font-size:.87rem;color:#9ab89a;margin-bottom:.7rem;">Write these on your worksheet for the 0.25 cm row:</p>
+      <table class="summary-table">
+        <thead><tr><th>Column</th><th>Your answer</th></tr></thead>
+        <tbody>
+          <tr><td>Area of 1 side</td><td>0.0625 cm²</td></tr>
+          <tr><td>Total Surface Area</td><td>0.375 cm²</td></tr>
+          <tr><td>Volume</td><td>0.015625 cm³</td></tr>
+          <tr><td class="highlight">SA:V Ratio</td><td class="highlight">24 : 1</td></tr>
+        </tbody>
+      </table>
+      <button class="advance-btn show" style="margin-top:.9rem;" onclick="unlockCube2()">Move to Cube 2 &#8594;</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== CUBE 2: 0.5 cm — TYPE-IN ========== -->
+<div class="card" id="cube2">
+  <div class="card-header">
+    <div class="num">2</div>
+    <div>
+      <div class="card-title">Cube 2 — Side length: 0.5 cm</div>
+      <div class="card-sub">Type your answer — you must get the math right to advance</div>
+    </div>
+    <div class="done-mark">&#10003;</div>
+  </div>
+  <div class="card-body">
+
+    <div class="ref-box">
+      <strong>Same formulas — same process. This time you type the answers.</strong>
+      <div class="formula-row">
+        <span class="formula">Area of 1 side = l × w</span>
+        <span class="formula">Total SA = area of 1 side × 6</span>
+        <span class="formula">Volume = l × w × h</span>
+        <span class="formula">SA:V ratio = Total SA ÷ Volume → reduce to X:1</span>
+      </div>
+    </div>
+
+    <!-- Built-in calculator -->
+    <div class="calc-helper">
+      <div class="calc-helper-label">&#9998; Calculator (use it for your work)</div>
+      <div class="calc-row">
+        <label>Multiply:</label>
+        <input type="number" id="calcA" step="any" placeholder="0">
+        <span class="eq">×</span>
+        <input type="number" id="calcB" step="any" placeholder="0">
+        <button onclick="doCalc('multiply')">= ?</button>
+        <span class="result" id="calcMul">—</span>
+      </div>
+      <div class="calc-row">
+        <label>Divide:</label>
+        <input type="number" id="calcC" step="any" placeholder="0">
+        <span class="eq">÷</span>
+        <input type="number" id="calcD" step="any" placeholder="0">
+        <button onclick="doCalc('divide')">= ?</button>
+        <span class="result" id="calcDiv">—</span>
+      </div>
+    </div>
+
+    <div class="step-progress" id="c2-dots">
+      <div class="sp-dot active" id="c2d1"></div>
+      <div class="sp-dot" id="c2d2"></div>
+      <div class="sp-dot" id="c2d3"></div>
+      <div class="sp-dot" id="c2d4"></div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step active-step" id="c2s1">
+      <div class="step-label">Step 1 of 4</div>
+      <div class="step-q">What is the area of ONE side of the cube?</div>
+      <div class="step-visual">Each side is a square. Side length = 0.5 cm<br>Area of 1 side = 0.5 × 0.5 = ?</div>
+      <div class="input-row">
+        <input class="num-input" type="number" id="c2s1-in" step="any" placeholder="type answer" onkeydown="if(event.key==='Enter')checkType('c2s1')">
+        <span class="unit-label">cm²</span>
+        <button class="check-btn" onclick="checkType('c2s1')">Check</button>
+      </div>
+      <div class="feedback" id="c2s1-fb"></div>
+      <div class="hint" id="c2s1-hint">Hint: 0.5 × 0.5 — think of it as ½ × ½ = ¼ = 0.25. Or use the calculator above: type 0.5 × 0.5.</div>
+      <button class="advance-btn" id="c2s1-next" onclick="nextStep('c2',1)">Next step &#8594;</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="c2s2">
+      <div class="step-label">Step 2 of 4</div>
+      <div class="step-q">What is the TOTAL Surface Area of the cube?</div>
+      <div class="step-visual">A cube has 6 identical sides.<br>Total SA = 0.25 × 6 = ?</div>
+      <div class="input-row">
+        <input class="num-input" type="number" id="c2s2-in" step="any" placeholder="type answer" onkeydown="if(event.key==='Enter')checkType('c2s2')">
+        <span class="unit-label">cm²</span>
+        <button class="check-btn" onclick="checkType('c2s2')">Check</button>
+      </div>
+      <div class="feedback" id="c2s2-fb"></div>
+      <div class="hint" id="c2s2-hint">Hint: Take your answer from Step 1 (0.25) and multiply by 6. Use the calculator: 0.25 × 6.</div>
+      <button class="advance-btn" id="c2s2-next" onclick="nextStep('c2',2)">Next step &#8594;</button>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" id="c2s3">
+      <div class="step-label">Step 3 of 4</div>
+      <div class="step-q">What is the Volume of the cube?</div>
+      <div class="step-visual">Volume = l × w × h — all three sides are equal.<br>Volume = 0.5 × 0.5 × 0.5 = ?</div>
+      <div class="input-row">
+        <input class="num-input" type="number" id="c2s3-in" step="any" placeholder="type answer" onkeydown="if(event.key==='Enter')checkType('c2s3')">
+        <span class="unit-label">cm³</span>
+        <button class="check-btn" onclick="checkType('c2s3')">Check</button>
+      </div>
+      <div class="feedback" id="c2s3-fb"></div>
+      <div class="hint" id="c2s3-hint">Hint: 0.5 × 0.5 = 0.25, then 0.25 × 0.5 = ? Use the calculator: multiply 0.25 × 0.5.</div>
+      <button class="advance-btn" id="c2s3-next" onclick="nextStep('c2',3)">Next step &#8594;</button>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step" id="c2s4">
+      <div class="step-label">Step 4 of 4</div>
+      <div class="step-q">What is the SA:Volume ratio, reduced to X:1?</div>
+      <div class="step-visual">Ratio = Total SA ÷ Volume<br>= 1.5 ÷ 0.125 = ?<br><em>Type just the number X (we'll add the :1)</em></div>
+      <div class="input-row">
+        <input class="num-input" type="number" id="c2s4-in" step="any" placeholder="type answer" onkeydown="if(event.key==='Enter')checkType('c2s4')">
+        <span class="unit-label">: 1</span>
+        <button class="check-btn" onclick="checkType('c2s4')">Check</button>
+      </div>
+      <div class="feedback" id="c2s4-fb"></div>
+      <div class="hint" id="c2s4-hint">Hint: Use the divide calculator: 1.5 ÷ 0.125. This gives you the number that goes in front of :1.</div>
+      <button class="advance-btn" id="c2s4-next" onclick="finishCube(2)">See Cube 2 summary &#8594;</button>
+    </div>
+
+    <!-- Summary -->
+    <div class="step" id="c2-summary">
+      <div class="step-label">Cube 2 Complete</div>
+      <p style="font-size:.87rem;color:#9ab89a;margin-bottom:.7rem;">Write these on your worksheet for the 0.5 cm row:</p>
+      <table class="summary-table">
+        <thead><tr><th>Column</th><th>Your answer</th></tr></thead>
+        <tbody>
+          <tr><td>Area of 1 side</td><td>0.25 cm²</td></tr>
+          <tr><td>Total Surface Area</td><td>1.5 cm²</td></tr>
+          <tr><td>Volume</td><td>0.125 cm³</td></tr>
+          <tr><td class="highlight">SA:V Ratio</td><td class="highlight">12 : 1</td></tr>
+        </tbody>
+      </table>
+      <button class="advance-btn show" style="margin-top:.9rem;" onclick="showFinish()">Finish &#8594;</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- FINISH CARD -->
+<div class="finish-banner" id="finishBanner">
+  <h2>&#10003; Nice work — now finish the worksheet!</h2>
+  <p>You've worked through the two hardest cube sizes. Here's what to do now:</p>
+  <ul>
+    <li>Use the <strong>same four steps</strong> for the remaining three cubes on your worksheet: <strong>4 cm, 10 cm, and 100 cm</strong></li>
+    <li>Remember: area of 1 side → total SA (×6) → volume → ratio (SA ÷ Vol)</li>
+    <li>Once your table is complete, answer the <strong>word-bank paragraph</strong> at the bottom</li>
+    <li>Notice the <strong>pattern</strong>: as cube size increases, what happens to the ratio?</li>
+  </ul>
+  <p style="margin-top:.75rem;font-size:.83rem;color:#6a8a6a;font-style:italic;">When you're done, be ready to explain: why is a larger SA:Vol ratio better for a cell?</p>
+</div>
+
+</main>
+
+<script>
+// ---- MC handler ----
+var c1steps = {c1s1:false, c1s2:false, c1s3:false, c1s4:false};
+var c2steps = {c2s1:false, c2s2:false, c2s3:false, c2s4:false};
+
+function mc(stepId, result, btn) {
+  if (c1steps[stepId]) return;
+  var opts = btn.parentElement.querySelectorAll('.opt');
+  var fb = document.getElementById(stepId+'-fb');
+  var hint = document.getElementById(stepId+'-hint');
+  opts.forEach(function(b){ b.classList.remove('correct','wrong'); });
+
+  if (result === 'correct') {
+    c1steps[stepId] = true;
+    btn.classList.add('correct');
+    opts.forEach(function(b){ b.disabled = true; });
+    fb.textContent = 'Correct!';
+    fb.className = 'feedback show ok';
+    if (hint) hint.classList.remove('show');
+    document.getElementById(stepId+'-next').classList.add('show');
+  } else {
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    fb.textContent = 'Not quite — try again.';
+    fb.className = 'feedback show no';
+    if (hint) hint.classList.add('show');
+  }
+}
+
+// ---- Type-in handler ----
+var c2answers = {
+  c2s1: 0.25,
+  c2s2: 1.5,
+  c2s3: 0.125,
+  c2s4: 12
+};
+
+function checkType(stepId) {
+  if (c2steps[stepId]) return;
+  var inp = document.getElementById(stepId+'-in');
+  var val = parseFloat(inp.value);
+  var correct = c2answers[stepId];
+  var fb = document.getElementById(stepId+'-fb');
+  var hint = document.getElementById(stepId+'-hint');
+
+  if (isNaN(val)) {
+    fb.textContent = 'Please enter a number.';
+    fb.className = 'feedback show no';
+    return;
+  }
+
+  // Allow tiny floating point tolerance
+  if (Math.abs(val - correct) < 0.0001) {
+    c2steps[stepId] = true;
+    inp.classList.add('correct-input');
+    inp.disabled = true;
+    inp.nextElementSibling.nextElementSibling.disabled = true;
+    fb.textContent = 'Correct!';
+    fb.className = 'feedback show ok';
+    if (hint) hint.classList.remove('show');
+    document.getElementById(stepId+'-next').classList.add('show');
+  } else {
+    inp.classList.add('wrong-input');
+    setTimeout(function(){
+      inp.classList.remove('wrong-input');
+      inp.value = '';
+    }, 600);
+    fb.textContent = 'Not quite — try again.';
+    fb.className = 'feedback show no';
+    if (hint) hint.classList.add('show');
+  }
+}
+
+// ---- Step navigation ----
+function nextStep(cube, stepNum) {
+  // hide current step
+  var cur = document.getElementById(cube+'s'+stepNum);
+  cur.classList.remove('active-step');
+
+  // advance dot
+  var curDot = document.getElementById(cube[1]=='1'?'c1d'+stepNum:'c2d'+stepNum);
+  if (curDot) curDot.classList.add('done');
+
+  // show next step
+  var nextId = cube+'s'+(stepNum+1);
+  var nextEl = document.getElementById(nextId);
+  if (nextEl) {
+    nextEl.classList.add('active-step');
+    var nextDot = document.getElementById(cube[1]=='1'?'c1d'+(stepNum+1):'c2d'+(stepNum+1));
+    if (nextDot) { nextDot.classList.remove('done'); nextDot.classList.add('active'); }
+    nextEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+}
+
+function finishCube(n) {
+  // mark all dots done
+  for (var i=1;i<=4;i++){
+    var d = document.getElementById('c'+n+'d'+i);
+    if(d){d.classList.add('done'); d.classList.remove('active');}
+  }
+  // hide last step, show summary
+  var lastStep = document.getElementById('c'+n+'s4');
+  if(lastStep) lastStep.classList.remove('active-step');
+  var summary = document.getElementById('c'+n+'-summary');
+  if(summary){ summary.classList.add('active-step'); }
+
+  // mark card done
+  document.getElementById('cube'+n).classList.add('done-card');
+
+  // update progress
+  updateProgress(n);
+
+  setTimeout(function(){
+    summary.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }, 150);
+}
+
+function unlockCube2() {
+  var c2 = document.getElementById('cube2');
+  c2.classList.add('active');
+  setTimeout(function(){ c2.scrollIntoView({behavior:'smooth', block:'start'}); }, 200);
+}
+
+function showFinish() {
+  var fb = document.getElementById('finishBanner');
+  fb.classList.add('show');
+  setTimeout(function(){ fb.scrollIntoView({behavior:'smooth', block:'start'}); }, 200);
+}
+
+function updateProgress(n) {
+  document.getElementById('progFill').style.width = (n/2*100)+'%';
+  document.getElementById('progLabel').textContent = n+' of 2 cubes complete';
+}
+
+// ---- Built-in calculator ----
+function doCalc(op) {
+  if (op === 'multiply') {
+    var a = parseFloat(document.getElementById('calcA').value);
+    var b = parseFloat(document.getElementById('calcB').value);
+    var res = document.getElementById('calcMul');
+    if (isNaN(a)||isNaN(b)) { res.textContent='—'; return; }
+    var ans = a*b;
+    res.textContent = +ans.toFixed(10).replace(/\.?0+$/,'');
+  } else {
+    var c = parseFloat(document.getElementById('calcC').value);
+    var d = parseFloat(document.getElementById('calcD').value);
+    var res2 = document.getElementById('calcDiv');
+    if (isNaN(c)||isNaN(d)||d===0) { res2.textContent='—'; return; }
+    var ans2 = c/d;
+    res2.textContent = +ans2.toFixed(10).replace(/\.?0+$/,'');
+  }
+}
+</script>
+</body>
+</html>
